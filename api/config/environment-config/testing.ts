@@ -12,9 +12,9 @@ const config: ConfigType =  {
       saltRounds: 1
     },
     publicRoutes: [
-      '/api/users/signup',
-      '/api/users/login',
-      '/api/users/refresh'
+      '/api/auth/signup',
+      '/api/auth/login',
+      '/api/auth/refresh'
     ]
   },
   db: {
@@ -30,6 +30,15 @@ const config: ConfigType =  {
       port: 6379,
       ttl: 86400, // 24 hours
       maxRetriesPerRequest: 1
+    },
+    postgres: {
+      host: 'localhost',
+      port: 5432,
+      database: 'clave-testing',
+      user: 'postgres',
+      password: 'postgres',
+      max: 10,
+      idleTimeoutMillis: 30000
     }
   },
   log: {

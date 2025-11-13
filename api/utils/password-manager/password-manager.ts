@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import BaseClass from '../../base/base-class/base-class';
 
 class PasswordManager extends BaseClass {

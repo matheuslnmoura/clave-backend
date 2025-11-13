@@ -1,32 +1,34 @@
-import { Schema, model, type Document } from 'mongoose';
-
-export interface UserInterface {
+export interface UserDatabaseSchema {
+  id: string;
+  public_id: string;
   name: string;
-  userId: string;
-  passwordHash: string;
-  contacts: {
-    email: string;
-    phone?: string;
-  };
-  refreshTokensHash?: string[];
+  email: string;
+  phone: string;
+  password_hash: string;
+  birthdate: Date;
+  status: 'active' | 'disabled' | 'deleted';
+  profile_picture_url: string | null;
+  created_at: Date;
+  updated_at: Date;
+  deleted_at: Date | null;
 }
 
-export interface UserModelInterface extends UserInterface, Document {};
+export interface UserContactsInterface {
+  email: UserDatabaseSchema['email'];
+  phone: UserDatabaseSchema['phone'];
+}
 
-const UserSchema = new Schema<UserModelInterface>({
-  name: { type: String, required: true },
-  userId: { type: String, required: true, unique: true },
-  passwordHash: { type: String, required: true },
-  contacts: {
-    email: { type: String, required: true, unique: true },
-    phone: { type: String }
-  },
-  refreshTokensHash: { type: [ String ] }
-}, {
-  timestamps: true,
-  collection: 'users'
-});
+export interface UserSchema {
+  id: UserDatabaseSchema['id'];
+  userId: UserDatabaseSchema['public_id'];
+  name: UserDatabaseSchema['name'];
+  contacts: UserContactsInterface;
+  passwordHash: UserDatabaseSchema['password_hash'];
+  birthdate: UserDatabaseSchema['birthdate'];
+  status: UserDatabaseSchema['status'];
+  profilePictureUrl: UserDatabaseSchema['profile_picture_url'] ;
+  createdAt: UserDatabaseSchema['created_at'];
+  updatedAt: UserDatabaseSchema['updated_at'];
+  deletedAt: UserDatabaseSchema['deleted_at'];
+}
 
-const UserModel = model<UserModelInterface>('User', UserSchema);
-
-export default UserModel;

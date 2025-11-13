@@ -1,3 +1,29 @@
+export interface MongoDBConfig {
+  url: string;
+  options: {
+    minPoolSize: number;
+    connectTimeoutMS: number;
+    replicaSet?: string;
+  };
+}
+
+export interface RedisConfig {
+  host: string;
+  port: number;
+  ttl: number; // in seconds
+  maxRetriesPerRequest: number;
+}
+
+export interface PostgresConfig {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  database: string;
+  max: number;
+  idleTimeoutMillis: number;
+}
+
 export interface ConfigType {
   app: {
     name: string;
@@ -11,20 +37,9 @@ export interface ConfigType {
     publicRoutes: string[]
   }
   db: {
-    mongodb: {
-      url: string;
-      options: {
-        minPoolSize: number;
-        connectTimeoutMS: number;
-        replicaSet?: string;
-      };
-    };
-    redis: {
-      host: string;
-      port: number;
-      ttl: number; // in seconds
-      maxRetriesPerRequest: number;
-    };
+    mongodb: MongoDBConfig;
+    redis: RedisConfig;
+    postgres: PostgresConfig;
   };
   log: {
     info: {

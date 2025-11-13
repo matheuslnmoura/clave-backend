@@ -1,3 +1,4 @@
+import './bootstrap-env';
 import express, { type Application } from 'express';
 import cookieParser from 'cookie-parser';
 import BaseClass from './base/base-class/base-class';
@@ -8,6 +9,7 @@ import requestIdMiddleware from './middlewares/request-middlewares/request-id-mi
 import requestLoggerMiddleware from './middlewares/request-middlewares/request-logger-middleware';
 import responseLoggerMiddleware from './middlewares/request-middlewares/response-logger-middleware';
 import AuthorizationMiddleware from './middlewares/authorization-middlewares/authorization-middleware';
+import AuthRoutes from './modules/auth/route';
 
 class Server extends BaseClass {
   private readonly app: Application;
@@ -20,7 +22,8 @@ class Server extends BaseClass {
     this.port = this.config.app.port;
     this.databaseManager = new DatabaseManager({
       mongoConfig: this.config.db.mongodb,
-      redisConfig: this.config.db.redis
+      redisConfig: this.config.db.redis,
+      postgresConfig: this.config.db.postgres
     });
 
     this.initializeMiddlewares();
@@ -42,7 +45,10 @@ class Server extends BaseClass {
   }
 
   private initializeRoutes(): void {
+    const authRoute = new AuthRoutes();
     const userRoute = new UserRoutes();
+
+    authRoute.authRoutes(this.app);
     userRoute.userRoutes(this.app);
 
     this.app.get('/', (req, res) => {
