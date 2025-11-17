@@ -11,9 +11,9 @@ const config: ConfigType = {
       saltRounds: 10
     },
     publicRoutes: [
-      '/api/users/signup',
-      '/api/users/login',
-      '/api/users/refresh'
+      '/api/auth/signup',
+      '/api/auth/login',
+      '/api/auth/refresh'
     ]
   },
   db: {
@@ -29,6 +29,15 @@ const config: ConfigType = {
       port: 6379,
       ttl: 86400, // 24 hours
       maxRetriesPerRequest: 1
+    },
+    postgres: {
+      host: 'localhost',
+      port: 5432,
+      user: process.env.POSTGRES_USER ?? '',
+      password: process.env.POSTGRES_PASS ?? '',
+      database: 'clave-default',
+      max: 10,
+      idleTimeoutMillis: 30000
     }
   },
   log: {

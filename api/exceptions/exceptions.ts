@@ -59,4 +59,32 @@ class UnexpectedError extends CustomRequestError {
   }
 }
 
-export { CustomRequestError, BadRequestError, NotFoundError, UnexpectedError, TooManyRequestsError, UnauthorizedError, ForbiddenError, ConflictError };
+class RefreshTokenNotFoundError extends Error {
+  constructor(message = 'Refresh token not found.') {
+    super(message);
+    this.name = 'RefreshTokenNotFoundError';
+  }
+}
+
+class RefreshTokenOwnershipError extends Error {
+  constructor(message = 'Refresh token does not belong to the provided user.') {
+    super(message);
+    this.name = 'RefreshTokenOwnershipError';
+  }
+}
+
+class RefreshTokenRevokedError extends Error {
+  constructor(message = 'Refresh token has been revoked.') {
+    super(message);
+    this.name = 'RefreshTokenRevokedError';
+  }
+}
+
+class RefreshTokenExpiredError extends Error {
+  constructor(message = 'Refresh token has expired.') {
+    super(message);
+    this.name = 'RefreshTokenExpiredError';
+  }
+}
+
+export { CustomRequestError, BadRequestError, NotFoundError, UnexpectedError, TooManyRequestsError, UnauthorizedError, ForbiddenError, ConflictError, RefreshTokenNotFoundError, RefreshTokenOwnershipError, RefreshTokenRevokedError, RefreshTokenExpiredError };

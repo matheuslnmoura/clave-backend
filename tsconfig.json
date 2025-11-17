@@ -15,6 +15,6 @@
       { "transform": "typescript-transform-paths",  "afterDeclarations": true }
     ]
   },
-  "include": ["api/**/*.ts", "api/types/**/*.d.ts", "eslint.config.js",],
+  "include": ["api/**/*.ts", "api/types/**/*.d.ts", "eslint.config.js"],
   "exclude": ["node_modules"]
 }

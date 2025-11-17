@@ -1,26 +1,29 @@
 import mongoose from 'mongoose';
 import { createClient, type RedisClientType } from 'redis';
 import BaseClass from '../../base/base-class/base-class';
-import type { ConfigType } from '../environment-config/config.types';
-
-type MongoDBConfig = Pick<ConfigType['db'], 'mongodb'>['mongodb'];
-type RedisConfig = Pick<ConfigType['db'], 'redis'>['redis'];
+import { Pool, type PoolClient } from 'pg';
+import type { MongoDBConfig, RedisConfig, PostgresConfig } from '../environment-config/config.types';
+import { setPostgresPool } from './postgres-client';
 
 interface DatabaseManagerParams {
   mongoConfig: MongoDBConfig;
   redisConfig: RedisConfig;
+  postgresConfig: PostgresConfig;
 }
 
 class DatabaseManager extends BaseClass {
   private mongoConnection: mongoose.Connection | null = null;
   private redisClient: RedisClientType | null = null;
+  private postgresPool: Pool | null = null;
   private readonly mongoConfig: MongoDBConfig;
   private readonly redisConfig: RedisConfig;
+  private readonly postgresConfig: PostgresConfig;
 
-  constructor({ mongoConfig, redisConfig }: DatabaseManagerParams) {
+  constructor({ mongoConfig, redisConfig, postgresConfig }: DatabaseManagerParams) {
     super();
     this.mongoConfig = mongoConfig;
     this.redisConfig = redisConfig;
+    this.postgresConfig = postgresConfig;
   }
 
   public async connectMongoDB(): Promise<void> {
@@ -78,8 +81,61 @@ class DatabaseManager extends BaseClass {
     }
   }
 
+  public async connectPostgres(): Promise<void> {
+    if (!this.postgresConfig?.host) {
+      this.logger.info({
+        actor: 'system',
+        role: 'database',
+        className: 'DatabaseManager',
+        method: 'connectPostgres',
+        logMessage: 'PostgreSQL credentials not provided, skipping connection.'
+      });
+      return;
+    }
+    try {
+      this.postgresPool = new Pool({
+        host: this.postgresConfig.host,
+        port: this.postgresConfig.port,
+        database: this.postgresConfig.database,
+        user: this.postgresConfig.user,
+        password: this.postgresConfig.password,
+        max: this.postgresConfig.max,
+        idleTimeoutMillis: this.postgresConfig.idleTimeoutMillis
+      });
+
+      // Test connection
+      const client: PoolClient = await this.postgresPool.connect();
+      await client.query('SELECT 1');
+      client.release();
+
+      setPostgresPool(this.postgresPool);
+
+      this.logger.success({
+        actor: 'system',
+        role: 'database',
+        className: 'DatabaseManager',
+        method: 'connectPostgres',
+        logMessage: 'PostgreSQL connected successfully.'
+      });
+    } catch (error: unknown) {
+      this.logger.error({
+        actor: 'system',
+        role: 'database',
+        className: 'DatabaseManager',
+        method: 'connectPostgres',
+        logMessage: 'Failed to connect to PostgreSQL',
+        metadata: { error }
+      });
+      process.exit(1);
+    }
+  }
+
   public async connectAll(): Promise<void> {
-    await Promise.all([ this.connectMongoDB(), this.connectRedis() ]);
+    await Promise.all([
+      // this.connectMongoDB(),
+      // this.connectRedis(),
+      this.connectPostgres()
+    ]);
   }
 
   public getRedisClient(): RedisClientType | null {
@@ -88,6 +144,10 @@ class DatabaseManager extends BaseClass {
 
   public getMongoConnection(): mongoose.Connection | null {
     return this.mongoConnection;
+  }
+
+  public getPostgresPool(): Pool | null {
+    return this.postgresPool;
   }
 }
 

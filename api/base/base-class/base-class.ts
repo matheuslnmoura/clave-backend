@@ -1,7 +1,4 @@
-import dotenv from 'dotenv';
-import path from 'path';
 import type { Request } from 'express';
-import { fileURLToPath } from 'url';
 import type { ConfigType } from '../../config/environment-config/config.types';
 import { Logger } from '../../config/logger/logger';
 import {
@@ -20,9 +17,6 @@ const configs: Record<string, ConfigType> = {
   testing: testingConfig
 };
 
-const fileName = fileURLToPath(import.meta.url);
-const dirName = path.dirname(fileName);
-
 class BaseClass {
   protected config: ConfigType;
   protected env: string;
@@ -30,13 +24,7 @@ class BaseClass {
   protected context: Request['context'];
 
   constructor() {
-    const envPath = path.resolve(dirName, '../../../.env');
-    dotenv.config({ path: envPath });
-
-    process.env.APPLICATION_ENVIRONMENT = process.env.APPLICATION_ENVIRONMENT ?? 'default';
-    this.env = process.env.APPLICATION_ENVIRONMENT;
-
-    dotenv.config({ path: path.resolve(dirName, `../../../.env.${this.env}`), override: true });
+    this.env = process.env.APPLICATION_ENVIRONMENT ?? 'default';
 
     this.config = this.loadConfig();
     this.logger = new Logger({ env: this.env, config: this.config });

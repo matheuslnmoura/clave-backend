@@ -1,18 +1,20 @@
 import Joi from 'joi';
-import type { UserInterface } from '../../../models/user-model';
+import type { UserSchema } from '../../../models/user-model';
 
 export interface SignUpBodyInterface {
-  name: UserInterface['name'];
-  email: UserInterface['contacts']['email'];
+  name: UserSchema['name'];
+  email: UserSchema['contacts']['email'];
   password: string;
-  phone?: UserInterface['contacts']['phone'];
+  phone: UserSchema['contacts']['phone'];
+  birthdate: UserSchema['birthdate'];
 }
 
 export const signUpBodySchema: Joi.ObjectSchema<SignUpBodyInterface> = Joi.object<SignUpBodyInterface>({
   name: Joi.string().required(),
   email: Joi.string().email().required(),
   password: Joi.string().required(),
-  phone: Joi.string()
+  phone: Joi.string().required(),
+  birthdate: Joi.date().required()
 });
 
 export interface LoginBodyInterface extends Pick<SignUpBodyInterface, 'email'| 'password'> {}
