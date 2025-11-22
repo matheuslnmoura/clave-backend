@@ -34,9 +34,9 @@ const config: ConfigType =  {
     postgres: {
       host: 'localhost',
       port: 5432,
-      database: 'clave-staging',
-      user: 'postgres',
-      password: 'postgres',
+      user: process.env.POSTGRES_USER ?? '',
+      password: process.env.POSTGRES_PASS ?? '',
+      database: 'clave-default',
       max: 10,
       idleTimeoutMillis: 30000
     }

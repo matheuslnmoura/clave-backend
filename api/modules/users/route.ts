@@ -1,9 +1,8 @@
 import type { Application } from 'express';
 import UsersController from './controller';
-import { fileURLToPath } from 'url';
-import BaseRoute from '../../base/base-route/base-route';
+import BaseClass from '../../base/base-class/base-class';
 
-class UserRoutes extends BaseRoute {
+class UserRoutes extends BaseClass {
   controller: UsersController;
 
   constructor() {
@@ -12,7 +11,7 @@ class UserRoutes extends BaseRoute {
   }
 
   userRoutes(app: Application): void {
-    const basePath = this.getBasePath(fileURLToPath(import.meta.url));
+    const basePath = `${this.config.app.baseRoute}/users`;
 
     app.get(`${basePath}/user-info`, this.controller.getUserInfo.bind(this.controller));
   }

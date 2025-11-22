@@ -1,6 +1,6 @@
 export interface UserDatabaseSchema {
-  id: string;
-  public_id: string;
+  id: number;
+  user_id: string;
   name: string;
   email: string;
   phone: string;
@@ -20,7 +20,7 @@ export interface UserContactsInterface {
 
 export interface UserSchema {
   id: UserDatabaseSchema['id'];
-  userId: UserDatabaseSchema['public_id'];
+  userId: UserDatabaseSchema['user_id'];
   name: UserDatabaseSchema['name'];
   contacts: UserContactsInterface;
   passwordHash: UserDatabaseSchema['password_hash'];

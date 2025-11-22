@@ -35,8 +35,8 @@ const config: ConfigType =  {
       host: 'localhost',
       port: 5432,
       database: 'clave-testing',
-      user: 'postgres',
-      password: 'postgres',
+      user: process.env.POSTGRES_USER ?? '',
+      password: process.env.POSTGRES_PASS ?? '',
       max: 10,
       idleTimeoutMillis: 30000
     }

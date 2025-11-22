@@ -16,7 +16,7 @@ class UserRepository extends BaseClass {
   mapRowToUser(row: UserDatabaseSchema): UserSchema {
     return {
       id: row.id,
-      userId: row.public_id,
+      userId: row.user_id,
       name: row.name,
       contacts: {
         email: row.email,
@@ -35,7 +35,7 @@ class UserRepository extends BaseClass {
   async findByEmail({ email }: { email: string }): Promise<UserSchema | null> {
     const result = await getPostgresPool().query<UserDatabaseSchema>(
       `SELECT id,
-              public_id,
+              user_id,
               name,
               email,
               phone,
@@ -60,7 +60,7 @@ class UserRepository extends BaseClass {
   async findById({ userId }: Pick<UserSchema, 'userId'>): Promise<UserSchema | null> {
     const result = await getPostgresPool().query<UserDatabaseSchema>(
       `SELECT id,
-              public_id,
+              user_id,
               name,
               email,
               phone,
@@ -72,7 +72,7 @@ class UserRepository extends BaseClass {
               updated_at,
               deleted_at
          FROM users
-        WHERE public_id = $1`,
+        WHERE user_id = $1`,
       [ userId ]
     );
 
@@ -84,10 +84,10 @@ class UserRepository extends BaseClass {
 
   async create({ user }: { user: CreatePayload }): Promise<UserSchema> {
     const result = await getPostgresPool().query<UserDatabaseSchema>(
-      `INSERT INTO users (public_id, name, email, phone, password_hash, birthdate)
+      `INSERT INTO users (user_id, name, email, phone, password_hash, birthdate)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id,
-                 public_id,
+                 user_id,
                  name,
                  email,
                  phone,
@@ -102,7 +102,7 @@ class UserRepository extends BaseClass {
         user.userId,
         user.name,
         user.contacts.email,
-        user.contacts.phone ?? null,
+        user.contacts.phone,
         user.passwordHash,
         user.birthdate
       ]
@@ -147,9 +147,9 @@ class UserRepository extends BaseClass {
     const result = await getPostgresPool().query<UserDatabaseSchema>(
       `UPDATE users
           SET ${setClauses.join(', ')}
-        WHERE public_id = $${index}
+        WHERE user_id = $${index}
         RETURNING id,
-                  public_id,
+                  user_id,
                   name,
                   email,
                   phone,

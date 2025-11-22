@@ -1,3 +1,4 @@
+import '../../bootstrap-env';
 import defaultConfig from './default';
 import developmentConfig from './development';
 import productionConfig from './production';

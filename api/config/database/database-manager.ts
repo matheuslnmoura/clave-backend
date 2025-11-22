@@ -5,12 +5,6 @@ import { Pool, type PoolClient } from 'pg';
 import type { MongoDBConfig, RedisConfig, PostgresConfig } from '../environment-config/config.types';
 import { setPostgresPool } from './postgres-client';
 
-interface DatabaseManagerParams {
-  mongoConfig: MongoDBConfig;
-  redisConfig: RedisConfig;
-  postgresConfig: PostgresConfig;
-}
-
 class DatabaseManager extends BaseClass {
   private mongoConnection: mongoose.Connection | null = null;
   private redisClient: RedisClientType | null = null;
@@ -19,11 +13,11 @@ class DatabaseManager extends BaseClass {
   private readonly redisConfig: RedisConfig;
   private readonly postgresConfig: PostgresConfig;
 
-  constructor({ mongoConfig, redisConfig, postgresConfig }: DatabaseManagerParams) {
+  constructor() {
     super();
-    this.mongoConfig = mongoConfig;
-    this.redisConfig = redisConfig;
-    this.postgresConfig = postgresConfig;
+    this.mongoConfig = this.config.db.mongodb;
+    this.redisConfig = this.config.db.redis;
+    this.postgresConfig = this.config.db.postgres;
   }
 
   public async connectMongoDB(): Promise<void> {
@@ -78,6 +72,7 @@ class DatabaseManager extends BaseClass {
         logMessage: 'Failed to connect to Redis',
         metadata: { error }
       });
+      process.exit(1);
     }
   }
 
@@ -102,7 +97,6 @@ class DatabaseManager extends BaseClass {
         max: this.postgresConfig.max,
         idleTimeoutMillis: this.postgresConfig.idleTimeoutMillis
       });
-
       // Test connection
       const client: PoolClient = await this.postgresPool.connect();
       await client.query('SELECT 1');
@@ -115,7 +109,7 @@ class DatabaseManager extends BaseClass {
         role: 'database',
         className: 'DatabaseManager',
         method: 'connectPostgres',
-        logMessage: 'PostgreSQL connected successfully.'
+        logMessage: `Successfully connected to PostgreSQL | Database: ${this.postgresConfig.database}.`
       });
     } catch (error: unknown) {
       this.logger.error({
@@ -147,6 +141,18 @@ class DatabaseManager extends BaseClass {
   }
 
   public getPostgresPool(): Pool | null {
+    const error = new Error('PostgreSQL pool has not been initialized.');
+    if (this.postgresPool === null) {
+      this.logger.error({
+        actor: 'system',
+        role: 'database',
+        className: 'DatabaseManager',
+        method: 'connectPostgres',
+        logMessage: 'PostgreSQL pool has not been initialized.',
+        metadata: { error }
+      });
+      throw error;
+    }
     return this.postgresPool;
   }
 }

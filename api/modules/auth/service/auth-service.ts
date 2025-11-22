@@ -101,7 +101,7 @@ class AuthService extends BaseClass {
     const refreshTokenHash = this.tokenManager.generateRefreshTokenHash({ refreshToken });
 
     await this.refreshTokenRepository.create({
-      userId: user.id,
+      userId: user.userId,
       tokenHash: refreshTokenHash,
       expiresAt: this.tokenManager.getRefreshTokenExpiryDate(),
       deviceId: 'unknown',
@@ -134,7 +134,7 @@ class AuthService extends BaseClass {
       await this.refreshTokenRepository.rotateToken({
         currentTokenHash: refreshTokenHash,
         newTokenHash: newRefreshTokenHash,
-        userId: user.id,
+        userId: user.userId,
         expiresAt: this.tokenManager.getRefreshTokenExpiryDate(),
         deviceId: 'unknown',
         userAgent: 'unknown'
@@ -188,7 +188,7 @@ class AuthService extends BaseClass {
       return;
     }
 
-    await this.refreshTokenRepository.revokeAllForUser({ userId: user.id });
+    await this.refreshTokenRepository.revokeAllForUser({ userId: user.userId });
   }
 }
 

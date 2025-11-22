@@ -1,11 +1,10 @@
 import type { Application } from 'express';
 import AuthController from './controller';
-import { fileURLToPath } from 'url';
-import BaseRoute from '../../base/base-route/base-route';
 import RequestSchemaMiddleware from '../../middlewares/request-middlewares/request-schema-middleware';
 import { loginBodySchema, signUpBodySchema } from './schema/schema';
+import BaseClass from '../../base/base-class/base-class';
 
-class AuthRoutes extends BaseRoute {
+class AuthRoutes extends BaseClass {
   controller: AuthController;
 
   constructor() {
@@ -14,7 +13,7 @@ class AuthRoutes extends BaseRoute {
   }
 
   authRoutes(app: Application): void {
-    const basePath = this.getBasePath(fileURLToPath(import.meta.url));
+    const basePath = `${this.config.app.baseRoute}/auth`;
 
     app.post(`${basePath}/signup`,
       new RequestSchemaMiddleware({ bodySchema: signUpBodySchema }).validate(),

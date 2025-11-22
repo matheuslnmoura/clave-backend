@@ -39,7 +39,8 @@ class Logger {
     return `${requestIdText}env: [${this.env}] | role: [${role}] | actor: [${actor}] | className: [${className}] | method: [${method}]`;
   }
 
-  private sanitizeBody({ body }: { body: Record<string, unknown> }): Record<string, unknown> {    const sanitizedBody = { ...body };
+  private sanitizeBody({ body }: { body: Record<string, unknown> }): Record<string, unknown> {
+    const sanitizedBody = { ...body };
     if (typeof sanitizedBody.password === 'string') {
       sanitizedBody.password = 'redacted';
     }
@@ -54,7 +55,7 @@ class Logger {
   private getRequestInfo({ req } : { req?: Request }): RequestAuditInterface | undefined {
     if (!req) return undefined;
 
-    const sanitizedBody = (req.body !== null || req.body !== undefined) && typeof req.body === 'object'
+    const sanitizedBody = (req.body !== null || req.body !== undefined) && (typeof req.body === 'object' && req.body !== null)
       ? this.sanitizeBody({ body: req.body as Record<string, unknown> })
       : undefined;
 
@@ -124,9 +125,8 @@ class Logger {
       this.writeOnConsole({ type, logInfo, logMessage, metadata, requestInfo, responseInfo });
     }
 
-    if (this.config.log[type].audit) {
-
-    }
+    // TODO: Implement audit logging
+    // if (this.config.log[type].audit) {}
   }
   public info({ actor, role, className, method, logMessage, metadata, req, res }: Omit<LoggerInterface, 'type'>): void {
     this.writeLog({ type: 'info', actor, role, className, method, logMessage, metadata, req, res });

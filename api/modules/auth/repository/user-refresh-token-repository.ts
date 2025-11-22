@@ -36,7 +36,7 @@ export interface RotateRefreshTokenParams {
   userAgent: string;
 }
 
-interface RefreshTokenSchema {
+export interface RefreshTokenSchema {
   id: string;
   user_id: string;
   token_hash: string;

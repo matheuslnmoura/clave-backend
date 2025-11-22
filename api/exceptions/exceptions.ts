@@ -1,6 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 
-interface ErrorInfoType {
+export interface ErrorInfoType {
   statusCode: number
   message: string
   code?: string

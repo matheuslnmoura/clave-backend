@@ -8,7 +8,7 @@ export default [
   // Apply to all JavaScript and TypeScript files
   {
     files: [ '**/*.js', '**/*.ts' ],
-    ignores: [ 'node_modules', 'dist', 'scripts/**/*.js', 'scripts/**/*.ts' ], // Ignore common directories
+    ignores: [ 'node_modules', 'dist', 'scripts/**/*.js', 'scripts/**/*.ts', 'jest.config.ts', 'jest.integration.config.ts' ], // Ignore common directories
     languageOptions: {
       parser: tsParser,
       parserOptions: {

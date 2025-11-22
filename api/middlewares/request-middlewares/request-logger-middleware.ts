@@ -7,7 +7,7 @@ const requestLoggerMiddleware = (logger: Logger) => {
       actor: 'unknown',
       className: 'Middleware',
       method: 'requestLoggerMiddleware',
-      logMessage: `Incoming request: ${req.method} ${req.originalUrl}`,
+      logMessage: `Incoming request: ${req.method} ${req.originalUrl ?? req.url}`,
       req
     });
 

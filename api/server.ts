@@ -1,4 +1,3 @@
-import './bootstrap-env';
 import express, { type Application } from 'express';
 import cookieParser from 'cookie-parser';
 import BaseClass from './base/base-class/base-class';
@@ -10,8 +9,8 @@ import requestLoggerMiddleware from './middlewares/request-middlewares/request-l
 import responseLoggerMiddleware from './middlewares/request-middlewares/response-logger-middleware';
 import AuthorizationMiddleware from './middlewares/authorization-middlewares/authorization-middleware';
 import AuthRoutes from './modules/auth/route';
-
-class Server extends BaseClass {
+import type { Logger } from './config/logger/logger';
+export default class Server extends BaseClass {
   private readonly app: Application;
   private readonly port: number;
   private readonly databaseManager: DatabaseManager;
@@ -20,11 +19,7 @@ class Server extends BaseClass {
     super();
     this.app = express();
     this.port = this.config.app.port;
-    this.databaseManager = new DatabaseManager({
-      mongoConfig: this.config.db.mongodb,
-      redisConfig: this.config.db.redis,
-      postgresConfig: this.config.db.postgres
-    });
+    this.databaseManager = new DatabaseManager();
 
     this.initializeMiddlewares();
     this.initializeRoutes();
@@ -56,9 +51,37 @@ class Server extends BaseClass {
     });
   }
 
-  public async start(): Promise<void> {
+  public getApp(): Application {
+    return this.app;
+  }
+
+  public getDatabaseManager(): DatabaseManager {
+    return this.databaseManager;
+  }
+
+  public getLogger(): Logger {
+    return this.logger;
+  }
+
+  public async connect(): Promise<void> {
     try {
       await this.databaseManager.connectAll();
+
+    } catch (error: unknown) {
+      this.logger.error({
+        actor: 'system',
+        role: 'server',
+        className: 'server',
+        method: 'connect',
+        logMessage: 'Failed to connect to database',
+        metadata: { error }
+      });
+      process.exit(1);
+    }
+  }
+
+  public async start(): Promise<void> {
+    try {
       this.app.listen(this.port, () => {
         this.logger.success({
           actor: 'system',
@@ -77,13 +100,7 @@ class Server extends BaseClass {
         logMessage: 'Failed to start server due to database connection errors',
         metadata: { error }
       });
+      process.exit(1);
     }
   }
 }
-
-const server = new Server();
-server.start()
-  .catch(error => {
-    // eslint-disable-next-line no-console
-    console.error('Failed to start server', error);
-  });
